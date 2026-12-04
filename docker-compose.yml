@@ -1,0 +1,44 @@
+version: '3.8'
+services:
+# application vuejs
+  app: 
+    build:
+      context: ./frontend/
+      dockerfile: Dockerfile
+    container_name: vue-app
+    ports: 
+      - "8080:80"
+# Application Elixir Back-end
+  elixir:
+    build:
+      context: ./api_best/
+      dockerfile: Dockerfile
+    command: /bin/sh start.sh
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+    links:
+      - db
+# Base de donnnées postgres
+  db:
+    image: postgres:12
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+# Front-end Nginx
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-app
+    volumes:
+      - ./frontend/nginx/default.conf:/etc/nginx/conf.d/nginx.conf
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+volumes:
+  pg_data:

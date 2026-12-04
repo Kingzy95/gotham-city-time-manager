@@ -1,0 +1,39 @@
+name: Argo CD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build_and_push:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: api-node
+            directory: ./api_best
+            image: swi69/back
+          - name: frontend
+            directory: ./frontend
+            image: swi69/front
+    steps:
+      - name: Code source
+        uses: actions/checkout@v4
+
+      - name: Le tag des nouvelles images
+        run: echo "VERSION=$(echo $GITHUB_SHA | cut -c1-7)" >> $GITHUB_ENV
+
+      - name: Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build et pousser l'image ${{ matrix.name }}
+        uses: docker/build-push-action@v4
+        with:
+          context: ${{ matrix.directory }}
+          file: ${{ matrix.directory }}/Dockerfile
+          push: true
+          tags: ${{ matrix.image }}:${{ env.VERSION }}

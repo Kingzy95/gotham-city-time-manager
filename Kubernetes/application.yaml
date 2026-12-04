@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vue-auth
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/swi-1/Infra-Tek4.git
+    targetRevision: main
+    path: Kubernetes
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+
+---
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: my-private-https-repo
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  url: https://github.com/swi-1/Infra-Tek4.git
+  password: <GITHUB_TOKEN>  
+  username: swi-1
+  insecure: "true" 
+  forceHttpBasicAuth: "true" 
+  enableLfs: "true" 
